@@ -49,4 +49,48 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Record start time to measure total duration including retries
+    start_time = time.time()
+    
+    # Helper function with retry logic
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_gemini_call(msg_text: str, sys_instruction: str):
+        """Make the actual Gemini API call with retry decorator."""
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=msg_text,
+            config=types.GenerateContentConfig(system_instruction=sys_instruction)
+        )
+        return response
+    
+    # Call Gemini with retry logic
+    try:
+        response = _make_gemini_call(message_text, system_instruction)
+    except Exception as e:
+        # All 3 attempts failed
+        logger.error(f"Gemini API call failed after 3 attempts: {e}")
+        raise GeminiAPIError("Gemini API unavailable after 3 attempts")
+    
+    # Extract reply text (empty string if None)
+    reply_text = response.text if response.text else ""
+    
+    # Extract token counts from response and map field names
+    usage = response.usage_metadata
+    usage_metadata = {
+        "input_tokens": usage.prompt_token_count,
+        "output_tokens": usage.candidates_token_count,
+        "total_tokens": usage.total_token_count
+    }
+    
+    # Calculate total duration including any retries
+    duration = time.time() - start_time
+    
+    logger.info(f"Gemini call successful: {usage_metadata['total_tokens']} tokens in {duration:.2f}s")
+    
+    # Return the structured result
+    return {
+        "reply": reply_text,
+        "usage_metadata": usage_metadata,
+        "duration": duration
+    }
