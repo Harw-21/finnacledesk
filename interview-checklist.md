@@ -35,11 +35,12 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. Module 1: The webui is hosted locally by running main.py 
-2which has the finnacledesk dashboard. user Queries are passed through a handler function which validates it & implements guardrails & adds the system instruction. an api call is used to call gemini and answer the query with tracing langsmith tracing. .
+1. Module 1 The webui is hosted locally by running main.py which has the finnacledesk    dashboard. user Queries are passed through a handler function which validates it & implements guardrails & adds the system instruction. an api call is used to call gemini and answer the query with tracing langsmith tracing.
+
+2.module 2 the model references the handbook and only answers fromretrieved passages. the handler also scores   rules similarity. 
 3.
-4.
-5. Three retries are made with increasing duration between them if connection fails and logs them. a short message is returned with the error
-6.no api keys are sent to the model; only the query
-7.
-8. token cost depends on the type of question with simple questions taking ~100 tokens with more complex queires requiring ~200 tokens.
+4. module 1:no api keys are sent to the model; only the query.
+5.
+6.Vector with cosine distance and chromaDB is used.
+7. module 1: token cost depends on the type of question with simple questions taking ~100 tokens with more complex queires requiring ~200 tokens.
+8. module 1: i built an application to answer queries by passing it to gemini through api calls after validating the prompt. module 2 implemented a rag to reference the handbook
