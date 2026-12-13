@@ -40,10 +40,10 @@ For each question, write two or three sentences in your own words, with one real
 
 2. module 2 the model references the handbook and only answers fromretrieved passages. the handler also scores   rules similarity. 
 3. Module 3a & 3b: Before  AI API call, refusal_for() scans the message with regex and refuses the query has any ID other than the asker's ID
-The tool function has no arguemtns so the model cannot pass the employee . 
+The tool function has no arguemtns so the model cannot pass the employee id. Module 4: The ai model is used to perform ocr & text extraction from the reciepts and detect prompt injection. The checks to accept or reject the claim depending on the three rules are performed locally .
 4. module 1:no api keys are sent to the model; only the query. module 3a: asker_id is take from up the logged-in user and is passed  via MCP _meta in mcp_runtime.py, so the model does not have access to the id.
 5.
-6. Module 2:Vector with cosine distance and chromaDB is used. Module 3b:LangGraph StateGraph is used with 2 nodes for the model and tool. flow goes from ai to toll to ai.
-7. module 1: token cost depends on the type of question with simple questions taking ~100 tokens with more complex queires requiring ~200 tokens.  
+6. Module 2:Vector with cosine distance and chromaDB is used. Module 3b:LangGraph StateGraph is used with 2 nodes for the model and tool. flow goes from ai to toll to ai. Module 4: a set of (vendor, date) pairs is used to detects  duplicate checks. We build this set once from the employee's earlier claims after cleaning up vendor names and turning dates into real calendar dates . while the rules are stored locally in a csv
+7. module 1: token cost depends on the type of question with simple questions taking ~100 tokens with more complex queires requiring ~200 tokens.   Module 4: the ai call is made to read and perform OCR on the image. this takes around ~1500 tokens.the checks and approval/rejection was performed locally without api calls.
   8. module 1: i built an application to answer queries by passing it to gemini through api calls after validating the prompt. module 2 implemented a rag to reference the handbook. Module 3a: built a tool to get claims of employees from the database .b
- Module 3b: iadded guards to prevent users from accessing other employees' claims and  
+ Module 3b: iadded guards to prevent users from accessing other employees' claims . Module 4: The decide_claim() helper function was defined and the checks for the 3 rules for meal limit, duplication & deadline were implemented
