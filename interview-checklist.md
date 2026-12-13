@@ -35,12 +35,15 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. Module 1 The webui is hosted locally by running main.py which has the finnacledesk    dashboard. user Queries are passed through a handler function which validates it & implements guardrails & adds the system instruction. an api call is used to call gemini and answer the query with tracing langsmith tracing.
+1. Module 1 The webui is hosted locally by running main.py which has the finnacledesk    dashboard. user Queries are passed through a handler function which validates it & implements guardrails & adds the system instruction. an api call is used to call gemini and answer the query with tracing langsmith tracing. module 3a & 3b: a MCP session is created via run_with_mcp() and runs agent.answer(). The agent loops between Gemini and the separate MCP server), which exposes search_handbook and get_my_expense_claims.
+ Splitting the MCP server into its own process isolates private data access , and  guard.py ensures privacy rules run in deterministic Python before the model runs it. 
 
-2.module 2 the model references the handbook and only answers fromretrieved passages. the handler also scores   rules similarity. 
-3.
-4. module 1:no api keys are sent to the model; only the query.
+2. module 2 the model references the handbook and only answers fromretrieved passages. the handler also scores   rules similarity. 
+3. Module 3a & 3b: Before  AI API call, refusal_for() scans the message with regex and refuses the query has any ID other than the asker's ID
+The tool function has no arguemtns so the model cannot pass the employee . 
+4. module 1:no api keys are sent to the model; only the query. module 3a: asker_id is take from up the logged-in user and is passed  via MCP _meta in mcp_runtime.py, so the model does not have access to the id.
 5.
-6.Vector with cosine distance and chromaDB is used.
-7. module 1: token cost depends on the type of question with simple questions taking ~100 tokens with more complex queires requiring ~200 tokens.
-8. module 1: i built an application to answer queries by passing it to gemini through api calls after validating the prompt. module 2 implemented a rag to reference the handbook
+6. Module 2:Vector with cosine distance and chromaDB is used. Module 3b:LangGraph StateGraph is used with 2 nodes for the model and tool. flow goes from ai to toll to ai.
+7. module 1: token cost depends on the type of question with simple questions taking ~100 tokens with more complex queires requiring ~200 tokens.  
+  8. module 1: i built an application to answer queries by passing it to gemini through api calls after validating the prompt. module 2 implemented a rag to reference the handbook. Module 3a: built a tool to get claims of employees from the database .b
+ Module 3b: iadded guards to prevent users from accessing other employees' claims and  
