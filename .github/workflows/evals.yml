@@ -7,7 +7,7 @@ on: push
 
 jobs:
   evals:
-    runs-on: ubuntu-latest
+    runs-on: arch-latest
     env:
       MODEL_MODE: replay
       APP_NOW: "2026-12-09T14:45:00+05:30"
